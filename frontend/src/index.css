@@ -1,0 +1,22 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  color-scheme: light;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #0f172a;
+  background-color: #f4f6f9;
+}
+
+body {
+  margin: 0;
+  background-color: #f4f6f9;
+  color: #0f172a;
+}
+
+h1, h2, h3, h4, select, input, button {
+  color: #0f172a;
+}

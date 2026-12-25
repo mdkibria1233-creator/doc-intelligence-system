@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+python-multipart
+sqlalchemy
+pydantic
+python-dotenv
+pymupdf
+pytesseract
+pillow
+opencv-python
+pandas
+openpyxl
+xlrd
+google-genai
+chromadb
+pytest
+httpx

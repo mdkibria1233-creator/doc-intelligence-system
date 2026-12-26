@@ -1,43 +1,31 @@
 # AI-Powered Document Intelligence System
 
-An end-to-end automated document processing pipeline built with **FastAPI**, **React (Vite)**, **Tesseract OCR**, and **Google Gemini AI**. It supports multi-file uploads, OCR text extraction, structured JSON data extraction (including Bengali & English documents), automated validation, manual review/correction, and reprocessing.
+An end-to-end automated document processing pipeline built with **FastAPI**, **React (Vite)**, **Tesseract OCR**, **PyMuPDF**, and **Google Gemini AI**. It supports multi-format uploads, hybrid OCR & text extraction, structured JSON extraction (including Bengali & English documents), automated validation, manual review/correction, search/filtering, and reprocessing.
 
-## Features
+---
 
-- **Multi-Format Upload:** Supports `PDF`, `JPG`, `PNG`, `TIFF`, `XLSX`, `XLS`, and `CSV` files.
-- **Hybrid Extraction Pipeline:** Uses **PyMuPDF** for digital PDFs, **Tesseract OCR** for scanned documents/images, and **Google Gemini** (`gemini-3.5-flash-lite`) for structured field extraction.
-- **Automated Validation:** Checks for missing required fields (`invoice_number`, `invoice_date`, `supplier_name`, `total`) and flags documents as `Needs Review`.
-- **Interactive Dashboard:** Built with React & Lucide icons featuring:
-  - Real-time status monitoring (`Pending`, `Processing`, `Completed`, `Failed`) with auto-polling
-  - Search and status filtering
-  - Tabbed inspector (**Details & Review**, **Extracted JSON**, **Raw OCR Text**)
-  - Manual correction form with instant re-validation
-  - One-click document reprocessing
+## Key Features
 
-## Tech Stack
+- **Multi-Format Upload & Processing (Task 1):** Supports `PDF`, `JPG`, `PNG`, `TIFF`, `XLSX`, `XLS`, and `CSV` files with background processing.
+- **Hybrid Extraction Pipeline:** Uses **PyMuPDF** for digital PDFs, **Tesseract OCR** for scanned documents/images, and structured parsing for Excel/CSV spreadsheets.
+- **AI Information Extraction (Task 2):** Uses **Google Gemini (`gemini-3.5-flash-lite`)** to extract `invoice_number`, `invoice_date`, `supplier_name`, `customer_name`, `subtotal`, `tax`, `total`, `currency`, and `line_items` into strict structured JSON without hallucinating missing values.
+- **Automated Data Validation (Task 3):** Identifies missing required fields, invalid numeric values, and flags incomplete/inconsistent records as `Needs Review`.
+- **REST API & Background Tasks (Task 4):** FastAPI endpoints for upload, status tracking, search, manual correction, and reprocessing.
+- **Database & Search (Task 5):** SQLite storage for document metadata, extracted text, structured JSON results, validation errors, and status history with real-time keyword and status filtering.
+- **Interactive Frontend Dashboard (Task 6):** React dashboard with multi-file upload, auto-polling status badges, tabbed inspector (**Details & Review**, **Extracted JSON**, **Raw OCR Text**), manual correction form, and one-click reprocessing.
 
-- **Backend:** Python, FastAPI, Uvicorn, SQLite, PyMuPDF, Pytesseract, Google GenAI SDK
-- **Frontend:** React, Vite, Lucide React, CSS3
+---
 
-## Project Structure
+## System Architecture
 
-```text
-doc-intelligence-system/
-├── backend/
-│   ├── app/
-│   │   ├── services/
-│   │   │   ├── ai_extractor.py
-│   │   │   ├── document_processor.py
-│   │   │   └── validator.py
-│   │   ├── database.py
-│   │   ├── main.py
-│   │   └── models.py
-│   ├── .env
-│   └── requirements.txt
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   └── index.css
-│   └── package.json
-└── README.md
+```mermaid
+flowchart LR
+    A[React Frontend\nlocalhost:5173] -->|Upload / Search / Edit| B[FastAPI Backend\nlocalhost:8000]
+    B -->|Store Metadata & Results| C[(SQLite Database\ndoc_intel.db)]
+    B -->|Background Task| D{Document Processor}
+    D -->|Digital PDF| E[PyMuPDF Text Extractor]
+    D -->|Scanned PDF / Image| F[Tesseract OCR]
+    D -->|Excel / CSV| G[Pandas / OpenPyXL]
+    E & F & G --> H[Gemini AI Extractor\ngemini-3.5-flash-lite]
+    H --> I[Data Validator\nMissing & Consistency Checks]
+    I --> C
